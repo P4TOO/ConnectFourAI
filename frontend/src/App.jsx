@@ -4,6 +4,7 @@ import {
   createGame,
   getGame,
   makePlayerMove,
+  makeAiMove,
 } from "./services/api";
 
 function App() {
@@ -11,6 +12,8 @@ function App() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const requestPending = useRef(false);
+  const [aiEnabled, setAiEnabled] = useState(false);
+  const [aiThinking, setAiThinking] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -30,6 +33,49 @@ function App() {
       active = false;
     };
   }, []);
+  useEffect(() => {
+    if (
+      !aiEnabled ||
+      !game ||
+      game.current_player !== 2 ||
+      game.status !== "ongoing" ||
+      requestPending.current
+    ) {
+      return;
+    }
+
+    let cancelled = false;
+
+    async function playAiTurn() {
+      requestPending.current = true;
+      setAiThinking(true);
+      setError("");
+
+      try {
+        const updatedGame = await makeAiMove(game.game_id);
+
+        if (!cancelled) {
+          setGame(updatedGame);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(err.message);
+        }
+      } finally {
+        requestPending.current = false;
+
+        if (!cancelled) {
+          setAiThinking(false);
+        }
+      }
+    }
+
+    playAiTurn();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [game, aiEnabled]);
 
   async function handleColumnClick(column) {
     if (
@@ -80,7 +126,8 @@ function App() {
   return (
     <main style={{ padding: "2rem", textAlign: "center" }}>
       <h1>ConnectFourAI</h1>
-      <p>Temporary API Integration Test</p>
+      <p>Connect Four — Human vs. AI</p>
+      <p>Drop four pieces in a row to win!</p>
 
       {error && <p style={{ color: "red" }}>{error}</p>}
 
@@ -94,9 +141,14 @@ function App() {
             style={{
               display: "grid",
               gridTemplateColumns: "repeat(7, 50px)",
-              gap: "5px",
+              gap: "8px",
               justifyContent: "center",
               margin: "20px auto",
+              padding: "15px",
+              backgroundColor: "#2563eb",
+              borderRadius: "15px",
+              width: "fit-content",
+              boxShadow: "0 8px 20px rgba(0,0,0,0.3)",
             }}
           >
             {game.board.flatMap((row, rowIndex) =>

@@ -54,3 +54,17 @@ export async function makePlayerMove(gameId, column) {
   return response.json();
 }
 
+export async function makeAiMove(gameId) {
+  const response = await fetch(
+    `${API_BASE_URL}/api/games/${gameId}/ai-move`,
+    {
+      method: "POST",
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error("Failed to make AI move");
+  }
+
+  return response.json();
+}
