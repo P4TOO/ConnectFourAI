@@ -14,6 +14,7 @@ function App() {
   const requestPending = useRef(false);
   const [aiEnabled, setAiEnabled] = useState(false);
   const [aiThinking, setAiThinking] = useState(false);
+  const [difficulty, setDifficulty] = useState("medium");
 
   useEffect(() => {
     let active = true;
@@ -105,6 +106,24 @@ function App() {
     }
   }
 
+  async function handleNewGame() {
+    if (requestPending.current) return;
+
+    requestPending.current = true;
+    setLoading(true);
+    setError("");
+
+    try {
+      const newGame = await createGame();
+      setGame(newGame);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      requestPending.current = false;
+      setLoading(false);
+    }
+  }
+
   async function handleRefresh() {
     if (!game || requestPending.current) return;
 
@@ -128,6 +147,48 @@ function App() {
       <h1>ConnectFourAI</h1>
       <p>Connect Four — Human vs. AI</p>
       <p>Drop four pieces in a row to win!</p>
+
+      <div style={{ margin: "20px auto" }}>
+        <label htmlFor="difficulty">
+          AI Difficulty:{" "}
+        </label>
+
+        <select
+          id="difficulty"
+          value={difficulty}
+          onChange={(event) => setDifficulty(event.target.value)}
+          style={{
+            padding: "8px 12px",
+            borderRadius: "8px",
+            marginLeft: "10px",
+            fontSize: "16px",
+            cursor: "pointer",
+          }}
+        >
+          <option value="easy">Easy</option>
+          <option value="medium">Medium</option>
+          <option value="hard">Hard</option>
+        </select>
+      </div>
+
+      <button
+        type="button"
+        onClick={handleNewGame}
+        disabled={loading || aiThinking}
+        style={{
+          padding: "10px 20px",
+          borderRadius: "8px",
+          backgroundColor: "#2563eb",
+          color: "white",
+          border: "none",
+          cursor: loading ? "not-allowed" : "pointer",
+          fontSize: "16px",
+          marginBottom: "15px",
+        }}
+      >
+        New Game
+      </button>
+
 
       {error && <p style={{ color: "red" }}>{error}</p>}
 
