@@ -15,6 +15,7 @@ function App() {
   const [aiEnabled, setAiEnabled] = useState(false);
   const [aiThinking, setAiThinking] = useState(false);
   const [difficulty, setDifficulty] = useState("medium");
+  const [matchDifficulty, setMatchDifficulty] = useState("medium");
 
   useEffect(() => {
     let active = true;
@@ -116,6 +117,7 @@ function App() {
     try {
       const newGame = await createGame();
       setGame(newGame);
+      setMatchDifficulty(difficulty);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -170,6 +172,15 @@ function App() {
           <option value="hard">Hard</option>
         </select>
       </div>
+
+      <p style={{ marginBottom: "15px", color: "#a5b4fc" }}>
+        Selected difficulty: {difficulty.charAt(0).toUpperCase() + difficulty.slice(1)}
+      </p>
+
+      <p style={{ color: "#a5b4fc" }}>
+        Current match difficulty: {matchDifficulty.charAt(0).toUpperCase() + matchDifficulty.slice(1)}
+      </p>
+
 
       <button
         type="button"
