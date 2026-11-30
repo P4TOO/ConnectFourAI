@@ -137,24 +137,29 @@ function App() {
           <p>Current Player: {game.current_player}</p>
           <p>Game Status: {game.status}</p>
 
+
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: "repeat(7, 50px)",
-              gap: "8px",
+              gridTemplateColumns: "repeat(7, minmax(0, 1fr))",
+              gap: "clamp(3px, 1vw, 8px)",
               justifyContent: "center",
               margin: "20px auto",
-              padding: "15px",
+              padding: "clamp(6px, 2vw, 15px)",
               backgroundColor: "#2563eb",
               borderRadius: "15px",
-              width: "fit-content",
+              width: "100%",
+              maxWidth: "550px",
+              boxSizing: "border-box",
               boxShadow: "0 8px 20px rgba(0,0,0,0.3)",
             }}
           >
+
             {game.board.flatMap((row, rowIndex) =>
               row.map((cell, colIndex) => (
                 <button
                   key={`${rowIndex}-${colIndex}`}
+                  aria-label={`Drop piece in column ${colIndex + 1}`} 
                   onClick={() => handleColumnClick(colIndex)}
                   disabled={
                     loading ||
@@ -162,8 +167,9 @@ function App() {
                     game.status !== "ongoing"
                   }
                   style={{
-                    width: "50px",
-                    height: "50px",
+                    width: "100%",
+                    aspectRatio: "1 / 1",
+                    boxSizing: "border-box",
                     borderRadius: "50%",
                     border: "2px solid #333",
                     backgroundColor:
