@@ -134,11 +134,23 @@ function App() {
       {game && (
         <>
           <p>Game ID: {game.game_id}</p>
-          <p>Current Player: {game.current_player}</p>
-          <p>Game Status: {game.status}</p>
+
+          <div role="status" aria-live="polite" aria-atomic="true">
+            <p>
+              {game.status === "ongoing"
+                ? game.current_player === 1
+                  ? "Your turn! Choose a column."
+                  : "AI's turn. Please wait..."
+                : game.winner
+                  ? `Player ${game.winner} wins!`
+                  : "Game over! It's a draw."}
+            </p>
+          </div>
+
 
 
           <div
+            data-game-board
             style={{
               display: "grid",
               gridTemplateColumns: "repeat(7, minmax(0, 1fr))",
@@ -159,7 +171,31 @@ function App() {
               row.map((cell, colIndex) => (
                 <button
                   key={`${rowIndex}-${colIndex}`}
-                  aria-label={`Drop piece in column ${colIndex + 1}`} 
+                  aria-label={`Row ${rowIndex + 1}, column ${colIndex + 1}: ${cell === 1
+                    ? "Red piece"
+                    : cell === 2
+                      ? "Yellow piece"
+                      : "Empty"
+                    }. Activate to drop a piece in column ${colIndex + 1}`} tabIndex={rowIndex === 0 && colIndex === 0 ? 0 : -1}
+                  onKeyDown={(event) => {
+                    if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+                      event.preventDefault();
+
+                      const direction = event.key === "ArrowRight" ? 1 : -1;
+                      const nextColumn = (colIndex + direction + 7) % 7;
+
+                      const nextButton = event.currentTarget
+                        .closest("[data-game-board]")
+                        ?.querySelector(
+                          `[data-column="${nextColumn}"][data-row="0"]`
+                        );
+
+                      nextButton?.focus();
+                    }
+                  }}
+                  data-column={colIndex}
+                  data-row={rowIndex}
+
                   onClick={() => handleColumnClick(colIndex)}
                   disabled={
                     loading ||
