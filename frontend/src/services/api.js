@@ -54,13 +54,23 @@ export async function makePlayerMove(gameId, column) {
   return response.json();
 }
 
-export async function makeAiMove(gameId) {
+export async function makeAiMove(gameId, difficulty = "medium") {
   const response = await fetch(
     `${API_BASE_URL}/api/games/${gameId}/ai-move`,
     {
       method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        algorithm: "minimax",
+        difficulty: difficulty,
+      }),
     }
   );
+
+
+
 
   if (!response.ok) {
     throw new Error("Failed to make AI move");

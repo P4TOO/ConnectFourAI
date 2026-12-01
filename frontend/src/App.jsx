@@ -54,7 +54,10 @@ function App() {
       setError("");
 
       try {
-        const updatedGame = await makeAiMove(game.game_id);
+        const updatedGame = await makeAiMove(
+          game.game_id,
+          matchDifficulty
+        );
 
         if (!cancelled) {
           setGame(updatedGame);
@@ -77,7 +80,7 @@ function App() {
     return () => {
       cancelled = true;
     };
-  }, [game, aiEnabled]);
+  }, [game, aiEnabled, matchDifficulty]);
 
   async function handleColumnClick(column) {
     if (
