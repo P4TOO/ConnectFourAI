@@ -17,8 +17,10 @@ function App() {
   const [difficulty, setDifficulty] = useState("medium");
   const [matchDifficulty, setMatchDifficulty] = useState("medium");
 
+
   useEffect(() => {
     let active = true;
+
 
     createGame()
       .then((data) => {
@@ -205,6 +207,9 @@ function App() {
 
 
       {error && <p style={{ color: "red" }}>{error}</p>}
+
+
+
 
       {game && (
         <>
