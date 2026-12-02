@@ -129,7 +129,13 @@ def test_mcts_endpoint_with_injected_selector():
             )
 
             assert response.status_code == 200
-            assert response.json() == {"column": 4}
+            data = response.json()
+
+            assert data["column"] == 4
+            assert isinstance(data["metrics"]["decision_time_ms"], (int, float))
+            assert data["metrics"]["decision_time_ms"] >= 0
+            assert data["metrics"]["work_count"] is None
+            assert data["metrics"]["work_unit"] is None
 
             # Verify MCTS received the correct parameters.
             assert len(calls) == 1

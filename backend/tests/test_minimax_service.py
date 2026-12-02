@@ -88,7 +88,8 @@ def test_difficulty_maps_to_correct_depth(
         ai_game, "minimax", difficulty, check_winner
     )
 
-    assert move == 3
+    assert move.column == 3
+    assert move.metrics.decision_time_ms >= 0
     assert received["depth"] == expected_depth
     assert received["checker"] is check_winner
 
@@ -104,9 +105,10 @@ def test_ai_returns_legal_move(ai_game):
         ai_game, "minimax", "easy", check_winner
     )
 
-    assert isinstance(move, int)
-    assert move in game.get_valid_moves()
-    assert 0 <= move < COLUMNS
+    assert isinstance(move.column, int)
+    assert move.column in game.get_valid_moves()
+    assert 0 <= move.column < COLUMNS
+    assert move.metrics.decision_time_ms >= 0
 
 
 def test_ai_avoids_full_column(ai_game):
@@ -126,8 +128,8 @@ def test_ai_avoids_full_column(ai_game):
         ai_game, "minimax", "easy", check_winner
     )
 
-    assert move in original_valid_moves
-    assert move != 0
+    assert move.column in original_valid_moves
+    assert move.column != 0
 
 
 # --------------------------------------------------
@@ -186,7 +188,7 @@ def test_ai_does_not_modify_stored_game(ai_game):
 
     after = game_service.get_game(ai_game)
 
-    assert move in before.get_valid_moves()
+    assert move.column in before.get_valid_moves()
     assert after.board == before.board
     assert after.current_player == before.current_player
     assert after.move_count == before.move_count

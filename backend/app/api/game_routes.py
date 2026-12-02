@@ -98,7 +98,7 @@ def ai_move_endpoint(
     mcts_selector: Callable | None = Depends(get_mcts_selector),
 ):
     try:
-        column = get_ai_move(
+        decision = get_ai_move(
             game_id,
             request.algorithm,
             request.difficulty,
@@ -124,4 +124,11 @@ def ai_move_endpoint(
             detail=str(error),
         ) from None
 
-    return {"column": column}
+    return {
+    "column": decision.column,
+    "metrics": {
+        "decision_time_ms": decision.metrics.decision_time_ms,
+        "work_count": decision.metrics.work_count,
+        "work_unit": decision.metrics.work_unit,
+    },
+}

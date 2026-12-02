@@ -83,14 +83,15 @@ def test_dispatcher_routes_to_minimax(
         fake_choose_move,
     )
 
-    column = game_service.get_ai_move(
+    decision = game_service.get_ai_move(
         ai_game,
         "minimax",
         difficulty,
         no_winner,
     )
 
-    assert column == 4
+    assert decision.column == 4
+    assert decision.metrics.decision_time_ms >= 0
     assert received["depth"] == expected_depth
     assert received["checker"] is no_winner
     assert received["game"].current_player == PLAYER_TWO
@@ -160,7 +161,7 @@ def test_dispatcher_rejects_human_turn(algorithm):
 def test_dispatcher_does_not_modify_game(ai_game):
     before = game_service.get_game(ai_game)
 
-    column = game_service.get_ai_move(
+    decision = game_service.get_ai_move(
         ai_game,
         "minimax",
         "easy",
@@ -169,7 +170,7 @@ def test_dispatcher_does_not_modify_game(ai_game):
 
     after = game_service.get_game(ai_game)
 
-    assert column in before.get_valid_moves()
+    assert decision.column in before.get_valid_moves()
     assert after.board == before.board
     assert after.current_player == before.current_player
     assert after.move_count == before.move_count
@@ -187,7 +188,7 @@ def test_dispatcher_accepts_injected_mcts(ai_game):
         calls.append((game, difficulty))
         return 4
 
-    column = game_service.get_ai_move(
+    decision = game_service.get_ai_move(
         ai_game,
         "mcts",
         "medium",
@@ -195,7 +196,8 @@ def test_dispatcher_accepts_injected_mcts(ai_game):
         mcts_selector=fake_mcts,
     )
 
-    assert column == 4
+    assert decision.column == 4
+    assert decision.metrics.decision_time_ms >= 0
     assert len(calls) == 1
     assert calls[0][1] == "medium"
     assert calls[0][0].current_player == PLAYER_TWO
@@ -275,7 +277,7 @@ def test_dispatcher_mcts_preserves_original_game(ai_game):
         game.apply_move(4)
         return 4
 
-    column = game_service.get_ai_move(
+    decision = game_service.get_ai_move(
         ai_game,
         "mcts",
         "medium",
@@ -285,7 +287,8 @@ def test_dispatcher_mcts_preserves_original_game(ai_game):
 
     after = game_service.get_game(ai_game)
 
-    assert column == 4
+    assert decision.column == 4
+    assert decision.metrics.decision_time_ms >= 0
     assert after.board == before.board
     assert after.current_player == before.current_player
     assert after.move_count == before.move_count

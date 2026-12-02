@@ -130,7 +130,7 @@ def test_minimax_reliability_and_speed(
     for _ in range(REPETITIONS):
         start = time.perf_counter()
 
-        column = get_ai_move(
+        decision = get_ai_move(
             game_id,
             "minimax",
             difficulty,
@@ -142,11 +142,13 @@ def test_minimax_reliability_and_speed(
         ) * 1000
 
         times_ms.append(elapsed_ms)
-        chosen_moves.append(column)
+        chosen_moves.append(decision.column)
 
         # Every returned move must be legal.
-        assert isinstance(column, int)
-        assert column in legal_moves
+        assert isinstance(decision.column, int)
+        assert decision.metrics.decision_time_ms >= 0
+        assert decision.metrics.decision_time_ms <= elapsed_ms
+        assert decision.column in legal_moves
 
         # Ensure the original game was not modified.
         current = get_game(game_id)
