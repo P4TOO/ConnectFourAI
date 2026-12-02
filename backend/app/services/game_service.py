@@ -4,7 +4,7 @@ from time import perf_counter
 
 from app.ai.difficulty import parse_difficulty
 from app.ai.algorithm import AlgorithmId, parse_algorithm
-from app.ai.minimax import choose_move
+from app.ai.minimax import choose_move, SearchStats
 from app.game.board import GameState, PLAYER_ONE, PLAYER_TWO
 from app.ai.metrics import AIMetrics, AIDecision
 
@@ -68,17 +68,25 @@ def get_ai_move(
 
     selected_algorithm = parse_algorithm(algorithm)
 
+    work_count = None
+    work_unit = None
+
     if selected_algorithm == AlgorithmId.MINIMAX:
         selected_difficulty = parse_difficulty(difficulty)
 
         # Prepare the AI's independent game state
         ai_game = clone_game.clone()
 
+        stats = SearchStats()
+
         start_time = perf_counter()
-        column = choose_move(ai_game, selected_difficulty, check_winner)
+        column = choose_move(ai_game, selected_difficulty, check_winner, stats)
 
         # Stop measuring after the AI finishes
         elapsed_ms = (perf_counter() - start_time) * 1000
+
+        work_count = stats.nodes_visited
+        work_unit = "nodes"
     elif selected_algorithm == AlgorithmId.MCTS:
         if mcts_selector is None:
             raise NotImplementedError("MCTS is not integrated yet.")
@@ -98,6 +106,8 @@ def get_ai_move(
         column=column,
         metrics=AIMetrics(
             decision_time_ms=elapsed_ms,
+            work_count=work_count,
+            work_unit=work_unit,
         ),
     )
 

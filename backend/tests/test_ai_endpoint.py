@@ -1,4 +1,3 @@
-
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -33,9 +32,7 @@ def check_winner(board):
 
 
 def test_ai_move_endpoint():
-    app.dependency_overrides[get_winner_checker] = (
-        lambda: check_winner
-    )
+    app.dependency_overrides[get_winner_checker] = lambda: check_winner
 
     try:
         with TestClient(app) as client:
@@ -49,9 +46,7 @@ def test_ai_move_endpoint():
             )
             assert human_response.status_code == 200
 
-            before = client.get(
-                f"/api/games/{game_id}"
-            ).json()
+            before = client.get(f"/api/games/{game_id}").json()
 
             response = client.post(
                 f"/api/games/{game_id}/ai-move",
@@ -60,29 +55,34 @@ def test_ai_move_endpoint():
 
             assert response.status_code == 200
 
-            column = response.json()["column"]
+            data = response.json()
+            column = data["column"]
+
+            metrics = data["metrics"]
+
+            assert metrics["decision_time_ms"] >= 0
+            assert isinstance(metrics["work_count"], int)
+            assert metrics["work_count"] > 0
+            assert metrics["work_unit"] == "nodes"
 
             assert isinstance(column, int)
             assert 0 <= column <= 6
             assert before["board"][0][column] == EMPTY
 
             # Selecting a move must not modify the board.
-            after = client.get(
-                f"/api/games/{game_id}"
-            ).json()
+            after = client.get(f"/api/games/{game_id}").json()
 
             assert after["board"] == before["board"]
             assert after["current_player"] == 2
 
     finally:
-        app.dependency_overrides.pop(
-            get_winner_checker, None
-        )
+        app.dependency_overrides.pop(get_winner_checker, None)
 
 
 # --------------------------------------------------
 # W6-R01-T1: Unified AI endpoint integration
 # --------------------------------------------------
+
 
 def test_mcts_endpoint_with_injected_selector():
     """MCTS requests reach the injected implementation."""
@@ -90,18 +90,16 @@ def test_mcts_endpoint_with_injected_selector():
     calls = []
 
     def fake_mcts(game, difficulty):
-        calls.append({
-            "difficulty": difficulty,
-            "player": game.current_player,
-        })
+        calls.append(
+            {
+                "difficulty": difficulty,
+                "player": game.current_player,
+            }
+        )
         return 4
 
-    app.dependency_overrides[get_winner_checker] = (
-        lambda: check_winner
-    )
-    app.dependency_overrides[get_mcts_selector] = (
-        lambda: fake_mcts
-    )
+    app.dependency_overrides[get_winner_checker] = lambda: check_winner
+    app.dependency_overrides[get_mcts_selector] = lambda: fake_mcts
 
     try:
         with TestClient(app) as client:
@@ -116,9 +114,7 @@ def test_mcts_endpoint_with_injected_selector():
 
             assert human_response.status_code == 200
 
-            before = client.get(
-                f"/api/games/{game_id}"
-            ).json()
+            before = client.get(f"/api/games/{game_id}").json()
 
             response = client.post(
                 f"/api/games/{game_id}/ai-move",
@@ -143,28 +139,20 @@ def test_mcts_endpoint_with_injected_selector():
             assert calls[0]["player"] == 2
 
             # Selecting a move must not change the board.
-            after = client.get(
-                f"/api/games/{game_id}"
-            ).json()
+            after = client.get(f"/api/games/{game_id}").json()
 
             assert after["board"] == before["board"]
             assert after["current_player"] == 2
 
     finally:
-        app.dependency_overrides.pop(
-            get_winner_checker, None
-        )
-        app.dependency_overrides.pop(
-            get_mcts_selector, None
-        )
+        app.dependency_overrides.pop(get_winner_checker, None)
+        app.dependency_overrides.pop(get_mcts_selector, None)
 
 
 def test_mcts_endpoint_without_implementation():
     """Unavailable MCTS returns a clear HTTP 503."""
 
-    app.dependency_overrides[get_winner_checker] = (
-        lambda: check_winner
-    )
+    app.dependency_overrides[get_winner_checker] = lambda: check_winner
 
     try:
         with TestClient(app) as client:
@@ -185,14 +173,10 @@ def test_mcts_endpoint_without_implementation():
             )
 
             assert response.status_code == 503
-            assert "MCTS is not integrated" in (
-                response.json()["detail"]
-            )
+            assert "MCTS is not integrated" in (response.json()["detail"])
 
     finally:
-        app.dependency_overrides.pop(
-            get_winner_checker, None
-        )
+        app.dependency_overrides.pop(get_winner_checker, None)
 
 
 def test_mcts_endpoint_rejects_illegal_move():
@@ -201,12 +185,8 @@ def test_mcts_endpoint_rejects_illegal_move():
     def fake_mcts(game, difficulty):
         return 7
 
-    app.dependency_overrides[get_winner_checker] = (
-        lambda: check_winner
-    )
-    app.dependency_overrides[get_mcts_selector] = (
-        lambda: fake_mcts
-    )
+    app.dependency_overrides[get_winner_checker] = lambda: check_winner
+    app.dependency_overrides[get_mcts_selector] = lambda: fake_mcts
 
     try:
         with TestClient(app) as client:
@@ -227,14 +207,8 @@ def test_mcts_endpoint_rejects_illegal_move():
             )
 
             assert response.status_code == 400
-            assert "Invalid Column" in (
-                response.json()["detail"]
-            )
+            assert "Invalid Column" in (response.json()["detail"])
 
     finally:
-        app.dependency_overrides.pop(
-            get_winner_checker, None
-        )
-        app.dependency_overrides.pop(
-            get_mcts_selector, None
-        )
+        app.dependency_overrides.pop(get_winner_checker, None)
+        app.dependency_overrides.pop(get_mcts_selector, None)

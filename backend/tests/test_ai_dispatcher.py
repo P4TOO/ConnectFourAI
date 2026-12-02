@@ -1,4 +1,3 @@
-
 import pytest
 
 import app.services.game_service as game_service
@@ -10,6 +9,7 @@ from app.game.board import PLAYER_TWO
 # --------------------------------------------------
 # Test helpers and fixtures
 # --------------------------------------------------
+
 
 def no_winner(board):
     """Temporary test dependency until April's rules are integrated."""
@@ -30,6 +30,7 @@ def ai_game():
 # --------------------------------------------------
 # Algorithm parsing
 # --------------------------------------------------
+
 
 @pytest.mark.parametrize(
     "algorithm, expected",
@@ -58,6 +59,7 @@ def test_parse_algorithm_rejects_invalid(algorithm):
 # Minimax routing
 # --------------------------------------------------
 
+
 @pytest.mark.parametrize(
     "difficulty, expected_depth",
     [
@@ -66,15 +68,14 @@ def test_parse_algorithm_rejects_invalid(algorithm):
         ("hard", 6),
     ],
 )
-def test_dispatcher_routes_to_minimax(
-    ai_game, difficulty, expected_depth, monkeypatch
-):
+def test_dispatcher_routes_to_minimax(ai_game, difficulty, expected_depth, monkeypatch):
     received = {}
 
-    def fake_choose_move(game, depth, winner_checker):
+    def fake_choose_move(game, depth, winner_checker, stats=None):
         received["game"] = game
         received["depth"] = depth
         received["checker"] = winner_checker
+        received["stats"] = stats
         return 4
 
     monkeypatch.setattr(
@@ -95,11 +96,14 @@ def test_dispatcher_routes_to_minimax(
     assert received["depth"] == expected_depth
     assert received["checker"] is no_winner
     assert received["game"].current_player == PLAYER_TWO
+    assert received["stats"] is not None
+    assert received["stats"].nodes_visited == 0
 
 
 # --------------------------------------------------
 # MCTS routing (not yet integrated)
 # --------------------------------------------------
+
 
 def test_dispatcher_rejects_unavailable_mcts(ai_game):
     with pytest.raises(
@@ -117,6 +121,7 @@ def test_dispatcher_rejects_unavailable_mcts(ai_game):
 # --------------------------------------------------
 # Shared validation
 # --------------------------------------------------
+
 
 @pytest.mark.parametrize(
     "algorithm",
@@ -158,6 +163,7 @@ def test_dispatcher_rejects_human_turn(algorithm):
 # Board integrity
 # --------------------------------------------------
 
+
 def test_dispatcher_does_not_modify_game(ai_game):
     before = game_service.get_game(ai_game)
 
@@ -174,11 +180,12 @@ def test_dispatcher_does_not_modify_game(ai_game):
     assert after.board == before.board
     assert after.current_player == before.current_player
     assert after.move_count == before.move_count
-    
+
 
 # --------------------------------------------------
 # MCTS integration contract
 # --------------------------------------------------
+
 
 def test_dispatcher_accepts_injected_mcts(ai_game):
     """An injected MCTS selector can return a legal column."""
@@ -207,9 +214,7 @@ def test_dispatcher_accepts_injected_mcts(ai_game):
     "invalid_column",
     [-1, 7, 100],
 )
-def test_dispatcher_rejects_invalid_mcts_column(
-    ai_game, invalid_column
-):
+def test_dispatcher_rejects_invalid_mcts_column(ai_game, invalid_column):
     def fake_mcts(game, difficulty):
         return invalid_column
 
@@ -227,9 +232,7 @@ def test_dispatcher_rejects_invalid_mcts_column(
     "invalid_column",
     [3.5, "3", True, None],
 )
-def test_dispatcher_rejects_invalid_mcts_type(
-    ai_game, invalid_column
-):
+def test_dispatcher_rejects_invalid_mcts_type(ai_game, invalid_column):
     def fake_mcts(game, difficulty):
         return invalid_column
 
@@ -293,3 +296,27 @@ def test_dispatcher_mcts_preserves_original_game(ai_game):
     assert after.current_player == before.current_player
     assert after.move_count == before.move_count
 
+
+def test_minimax_reports_node_count(ai_game):
+    decision = game_service.get_ai_move(
+        ai_game,
+        "minimax",
+        "easy",
+        no_winner,
+    )
+
+    assert decision.column in game_service.get_game(ai_game).get_valid_moves()
+    assert decision.metrics.decision_time_ms >= 0
+    assert isinstance(decision.metrics.work_count, int)
+    assert decision.metrics.work_count > 0
+    assert decision.metrics.work_unit == "nodes"
+
+
+def test_minimax_node_count_resets_per_decision(ai_game):
+    first = game_service.get_ai_move(ai_game, "minimax", "easy", no_winner)
+
+    second = game_service.get_ai_move(ai_game, "minimax", "easy", no_winner)
+
+    assert first.metrics.work_count > 0
+    assert second.metrics.work_count > 0
+    assert first.metrics.work_count == second.metrics.work_count
