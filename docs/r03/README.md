@@ -19,6 +19,8 @@ Each iteration copies the board, selects down the tree using UCB1, expands one u
 
 ## Benchmark Summary
 
+See [Tournament results and tactical checks](evaluation.md) for the report text, a worked board example, and commands to reproduce the checks.
+
 ![Wins, losses, and draws for each matchup](match-results.svg)
 
 | Matchup (first-listed perspective) | Easy W/L/D | Medium W/L/D |

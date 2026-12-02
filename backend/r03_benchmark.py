@@ -9,7 +9,9 @@ from statistics import median
 from time import perf_counter_ns
 
 from app.ai import mcts, minimax
+from app.ai.evaluation import evaluate_board
 from app.game.board import GameState
+from r03_scenarios import TACTICS, position
 
 DEPTH = {"easy": 2, "medium": 4, "hard": 6}
 # Reachable, nonterminal positions. Columns numbered 0-6.
@@ -24,6 +26,14 @@ def write_rows(path, rows):
         writer.writerows(rows)
 
 
+def random_move(game, rng):
+    """Choose a column on the active board with the tournament's seeded RNG."""
+    legal = game.get_valid_moves()
+    if not legal:
+        raise ValueError("No available moves.")
+    return rng.choice(legal)
+
+
 def game_result(first, second, difficulty, seed):
     """Same seed is reused for the return leg; each strategy has its own RNG."""
     rng = {"mcts": Random(2 * seed), "random": Random(2 * seed + 1)}
@@ -34,7 +44,7 @@ def game_result(first, second, difficulty, seed):
         agent = (first, second)[i]
         start = perf_counter_ns()
         if agent == "random":
-            col = rng[agent].choice(game.get_valid_moves())
+            col = random_move(game, rng[agent])
         elif agent == "mcts":
             col = mcts.choose_move(game, difficulty, rng=rng[agent])
         else:
@@ -84,16 +94,42 @@ def pruning_comparison(depth=3):
     return rows
 
 
+def tactical_comparison():
+    rows = []
+    for name, history, expected in TACTICS:
+        game = position(history)
+        scores = {}
+        for col in game.get_valid_moves():
+            child = game.clone()
+            child.apply_move(col)
+            scores[col] = evaluate_board(child, game.current_player)
+        best = max(scores.values())
+        rows.append(dict(
+            scenario=name, moves=" ".join(map(str, history)), expected=expected,
+            static_best_columns=" ".join(str(c) for c in scores if scores[c] == best),
+            static_best_score=best, static_expected_score=scores[expected],
+            minimax_depth2=minimax.choose_move(game, 2, mcts.winner),
+            minimax_depth4=minimax.choose_move(game, 4, mcts.winner),
+        ))
+    return rows
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pairs", type=int, default=10, help="seed pairs per matchup")
     parser.add_argument("--seed", type=int, default=481)
     parser.add_argument("--difficulty", choices=DEPTH, default="easy")
     parser.add_argument("--out", type=Path, default=Path("results/r03"))
+    parser.add_argument("--tactics-only", action="store_true",
+                        help="write tactics.csv for fixed boards without playing a tournament")
     args = parser.parse_args()
     if args.pairs < 1:
         parser.error("--pairs must be positive")
     args.out.mkdir(parents=True, exist_ok=True)
+    if args.tactics_only:
+        write_rows(args.out / "tactics.csv", tactical_comparison())
+        print("Saved tactics.csv to", args.out)
+        return
     games, summary = [], []
     for a, b in combinations(("mcts", "minimax", "random"), 2):
         matches = []

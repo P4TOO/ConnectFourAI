@@ -3,35 +3,28 @@ from random import Random
 
 from app.ai import mcts
 from app.game.board import GameState
-
-
-def position(moves):
-    game = GameState()
-    for col in moves:
-        game.apply_move(col)
-    return game
+from r03_scenarios import DRAW, FULL_CENTER, MUST_BLOCK, WIN_BEFORE_BLOCK, position
 
 
 class MctsTests(unittest.TestCase):
     def test_takes_a_win_before_blocking_the_opponent(self):
-        game = position([0, 6, 1, 6, 2, 6])
+        game = position(WIN_BEFORE_BLOCK)
         self.assertEqual(mcts.search(game, 50, Random(3)), (3, 0))
 
     def test_blocks_when_that_is_the_only_safe_reply(self):
-        game = position([0, 6, 1, 6, 2])
+        game = position(MUST_BLOCK)
         self.assertEqual(mcts.search(game, 50, Random(3)), (3, 0))
 
     def test_refuses_finished_games(self):
         won = position([0, 1, 0, 1, 0, 1, 0])
-        drawn = GameState(board=[[1, 1, 2, 2, 1, 1, 2] if r % 2 == 0 else
-                                 [2, 2, 1, 1, 2, 2, 1] for r in range(6)], move_count=42)
+        drawn = position(DRAW)
         self.assertIsNone(mcts.winner(drawn.board))
         for game in (won, drawn):
             with self.assertRaises(ValueError):
                 mcts.choose_move(game, "medium")
 
     def test_seeded_search_is_repeatable_and_leaves_input_untouched(self):
-        game = position([3, 3, 3, 3, 3, 3])
+        game = position(FULL_CENTER)
         before = game.clone()
         for budget in mcts.BUDGETS.values():
             result = mcts.search(game, budget, Random(481))
