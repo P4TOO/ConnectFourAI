@@ -294,7 +294,7 @@ function App() {
                     : cell === 2
                       ? "Yellow piece"
                       : "Empty"
-                    }. Activate to drop a piece in column ${colIndex + 1}`} tabIndex={rowIndex === 0 && colIndex === 0 ? 0 : -1}
+                    }. Activate to drop a piece in column ${colIndex + 1}`} tabIndex={rowIndex === 0 ? 0 : -1}
                   onKeyDown={(event) => {
                     if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
                       event.preventDefault();
@@ -315,7 +315,7 @@ function App() {
                   data-row={rowIndex}
 
                   onClick={() => handleColumnClick(colIndex)}
-                  disabled={
+                  aria-disabled={
                     loading ||
                     aiThinking ||
                     (matchMode === "human-ai" && game.current_player !== 1) ||
