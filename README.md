@@ -79,6 +79,78 @@ Frontend: http://localhost:5173
 
 **Note:** Both servers must run in separate terminals during development.
 
+
+## Gameplay Instructions
+
+Once both the frontend and backend servers are running,
+open http://localhost:5173 in your browser.
+
+### Game Modes
+
+- **Human vs. Human:** Two players take turns placing red
+  and yellow pieces on the same board.
+- **Human vs. AI:** The human plays as red, and the AI
+  automatically responds with a yellow piece.
+
+Select a game mode and click **New Game** to begin.
+
+### Game Rules
+
+- The board consists of 6 rows and 7 columns.
+- Players take turns dropping pieces into a column.
+- Pieces fall to the lowest available position.
+- A player wins by connecting four pieces horizontally,
+  vertically, or diagonally.
+- Full columns cannot accept additional pieces.
+- If the board is full and neither player wins, the game
+  ends in a draw.
+- No additional moves are allowed after the game ends.
+
+### AI Difficulty
+
+The Minimax AI supports three difficulty levels:
+
+| Difficulty | Search Depth |
+|------------|--------------|
+| Easy       | 2            |
+| Medium     | 4            |
+| Hard       | 6            |
+
+Select a difficulty and click **New Game** to apply it
+to the next match.
+
+Higher difficulty levels search deeper and may require
+more processing time.
+
+### Game Controls and Accessibility
+
+- **Mouse:** Click a column to drop a piece.
+- **Tab:** Navigate between controls and board columns.
+- **Shift + Tab:** Navigate backward.
+- **Left/Right Arrow Keys:** Navigate between columns.
+- **Enter/Spacebar:** Drop a piece in the focused column.
+- **New Game:** Reset the board and apply selected settings.
+- **Refresh Board from Python:** Retrieve the current
+  game state from the backend.
+
+The board supports responsive layouts, accessible labels,
+and screen reader announcements for game status.
+
+### AI Performance Statistics
+
+During Human vs. AI gameplay, the interface displays:
+
+- AI algorithm
+- Current match difficulty
+- Decision time in milliseconds
+- Number of search nodes explored by Minimax
+
+Statistics update after AI moves and reset when a new
+game begins.
+
+MCTS gameplay integration is pending final team integration.
+
+
 ## Running Tests
 
 From the `backend` directory with the virtual environment activated:
