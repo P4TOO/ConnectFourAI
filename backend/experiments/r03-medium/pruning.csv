@@ -1,0 +1,6 @@
+position,depth,score,unpruned_nodes,alpha_beta_nodes,unpruned_median_ms,alpha_beta_median_ms
+empty,3,26,400,219,17.819,10.831
+center,3,108,400,217,19.77,10.775
+edge,3,25,400,109,21.4,5.08
+must_block,3,205,358,194,22.133,9.77
+can_win,3,1000002,309,56,16.089,2.896

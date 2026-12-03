@@ -1,0 +1,7 @@
+strategy,opponent,difficulty,wins,losses,draws,mean_ms_per_move
+mcts,minimax,easy,0,20,0,2.678
+minimax,mcts,easy,20,0,0,1.669
+mcts,random,easy,19,1,0,2.902
+random,mcts,easy,1,19,0,0.001
+minimax,random,easy,20,0,0,1.862
+random,minimax,easy,0,20,0,0.001

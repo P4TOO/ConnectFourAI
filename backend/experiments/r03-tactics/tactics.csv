@@ -1,0 +1,5 @@
+scenario,moves,expected,static_best_columns,static_best_score,static_expected_score,minimax_depth2,minimax_depth4
+win before blocking,0 6 1 6 2 6,3,3,909,909,3,3
+block a horizontal three,0 6 1 6 2,3,3,27,27,3,3
+make two winning threats,1 6 2 6,3,3,409,409,3,3
+block instead of attacking,1 3 1 5 1,1,4,92,26,1,1
