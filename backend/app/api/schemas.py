@@ -9,7 +9,7 @@ Board = list[list[int]]
 class GameCreateRequest(BaseModel):
     algorithm: Literal["minimax", "mcts"] = "minimax"
     difficulty: Literal["easy", "medium", "hard"] = "medium"
-
+    mode: Literal["human-ai", "human-human"] = "human-ai"
 
 class MoveRequest(BaseModel):
     column: int = Field(ge=0, le=6)
@@ -38,7 +38,8 @@ class AIMetrics(BaseModel):
 
 class AIMoveResponse(GameStateResponse):
     metrics: AIMetrics
-    
+
+
 class AIMoveRequest(BaseModel):
     algorithm: Literal["minimax", "mcts"] = "minimax"
     difficulty: Literal["easy", "medium", "hard"] = "medium"

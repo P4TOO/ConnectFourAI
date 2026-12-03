@@ -12,10 +12,12 @@ function App() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const requestPending = useRef(false);
-  const [aiEnabled, setAiEnabled] = useState(false);
+  const [aiEnabled, setAiEnabled] = useState(true);
   const [aiThinking, setAiThinking] = useState(false);
   const [difficulty, setDifficulty] = useState("medium");
   const [matchDifficulty, setMatchDifficulty] = useState("medium");
+  const [gameMode, setGameMode] = useState("human-ai");
+  const [matchMode, setMatchMode] = useState("human-ai");
 
 
   useEffect(() => {
@@ -87,7 +89,7 @@ function App() {
   async function handleColumnClick(column) {
     if (
       !game ||
-      game.current_player !== 1 ||
+      (matchMode === "human-ai" && game.current_player !== 1) ||
       game.status !== "ongoing" ||
       requestPending.current
     ) {
@@ -120,9 +122,11 @@ function App() {
     setError("");
 
     try {
-      const newGame = await createGame();
+      const newGame = await createGame(gameMode);
       setGame(newGame);
       setMatchDifficulty(difficulty);
+      setMatchMode(gameMode);
+      setAiEnabled(gameMode === "human-ai");
     } catch (err) {
       setError(err.message);
     } finally {
@@ -154,6 +158,27 @@ function App() {
       <h1>ConnectFourAI</h1>
       <p>Connect Four — Human vs. AI</p>
       <p>Drop four pieces in a row to win!</p>
+
+      <div style={{ margin: "20px auto" }}>
+        <label htmlFor="gameMode">Game Mode: </label>
+
+        <select
+          id="gameMode"
+          value={gameMode}
+          onChange={(event) => setGameMode(event.target.value)}
+          style={{
+            padding: "8px 12px",
+            borderRadius: "8px",
+            marginLeft: "10px",
+            fontSize: "16px",
+            cursor: "pointer",
+          }}
+        >
+          <option value="human-ai">Human vs. AI</option>
+          <option value="human-human">Human vs. Human</option>
+        </select>
+      </div>
+
 
       <div style={{ margin: "20px auto" }}>
         <label htmlFor="difficulty">
@@ -217,13 +242,23 @@ function App() {
 
           <div role="status" aria-live="polite" aria-atomic="true">
             <p>
+
+
               {game.status === "ongoing"
-                ? game.current_player === 1
-                  ? "Your turn! Choose a column."
-                  : "AI's turn. Please wait..."
+                ? matchMode === "human-human"
+                  ? `Player ${game.current_player}'s turn!`
+                  : game.current_player === 1
+                    ? "Your turn! Choose a column."
+                    : "AI's turn. Please wait..."
                 : game.winner
-                  ? `Player ${game.winner} wins!`
+                  ? matchMode === "human-human"
+                    ? `Player ${game.winner} wins!`
+                    : game.winner === 1
+                      ? "You win!"
+                      : "AI wins!"
                   : "Game over! It's a draw."}
+
+
             </p>
           </div>
 
@@ -279,7 +314,8 @@ function App() {
                   onClick={() => handleColumnClick(colIndex)}
                   disabled={
                     loading ||
-                    game.current_player !== 1 ||
+                    aiThinking ||
+                    (matchMode === "human-ai" && game.current_player !== 1) ||
                     game.status !== "ongoing"
                   }
                   style={{

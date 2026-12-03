@@ -10,7 +10,7 @@ PLAYER_ONE = 1
 PLAYER_TWO = 2
 
 
-#Gives each new game an independent 6x7 array
+# Gives each new game an independent 6x7 array
 def create_empty_board() -> list[list[int]]:
     """Create a 6x7 Connect Four board."""
     return [
@@ -19,14 +19,15 @@ def create_empty_board() -> list[list[int]]:
     ]
 
 
-#Groups the board, turn, and number of moves into one object
+# Groups the board, turn, and number of moves into one object
 @dataclass
 class GameState:
     board: list[list[int]] = field(default_factory=create_empty_board)
     current_player: int = PLAYER_ONE
     move_count: int = 0
+    mode: str = "human-ai"
 
-    #Returns columns where pieces can still be place
+    # Returns columns where pieces can still be place
     def get_valid_moves(self) -> list[int]:
         """Return columns that are not full."""
         return [
@@ -34,7 +35,7 @@ class GameState:
             if self.board[0][col] == EMPTY
         ]
 
-    #Applies gravity automatically and switches players
+    # Applies gravity automatically and switches players
     def apply_move(self, column: int) -> int:
         """
         Drop the current player's piece into a column.
@@ -63,7 +64,7 @@ class GameState:
 
         raise ValueError("No available position in column.")
 
-    #Creates an independent copy of the current game state that the AI can manipulate without affecting the actual game
+    # Creates an independent copy of the current game state that the AI can manipulate without affecting the actual game
     def clone(self) -> "GameState":
         """Return an independent copy of the game state."""
         return deepcopy(self)

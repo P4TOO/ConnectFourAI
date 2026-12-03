@@ -11,9 +11,14 @@ export async function pingBackend() {
 }
 
 
-export async function createGame() {
+
+export async function createGame(mode = "human-ai") {
   const response = await fetch(`${API_BASE_URL}/api/games`, {
     method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ mode }),
   });
 
   if (!response.ok) {
@@ -22,6 +27,7 @@ export async function createGame() {
 
   return response.json();
 }
+
 
 export async function getGame(gameId) {
   const response = await fetch(
@@ -56,7 +62,7 @@ export async function makePlayerMove(gameId, column) {
 
 export async function makeAiMove(gameId, difficulty = "medium") {
   const response = await fetch(
-    `${API_BASE_URL}/api/games/${gameId}/ai-move`,
+    `${API_BASE_URL}/api/games/${gameId}/ai-turn`,
     {
       method: "POST",
       headers: {
