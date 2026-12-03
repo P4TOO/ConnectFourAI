@@ -73,7 +73,7 @@ def test_difficulty_maps_to_correct_depth(
 ):
     received = {}
 
-    def fake_choose_move(game, depth, winner_checker):
+    def fake_choose_move(game, depth, winner_checker, stats=None):
         received["depth"] = depth
         received["checker"] = winner_checker
         return 3

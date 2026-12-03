@@ -14,6 +14,7 @@ function App() {
   const requestPending = useRef(false);
   const [aiEnabled, setAiEnabled] = useState(true);
   const [aiThinking, setAiThinking] = useState(false);
+  const [aiMetrics, setAiMetrics] = useState(null);
   const [difficulty, setDifficulty] = useState("medium");
   const [matchDifficulty, setMatchDifficulty] = useState("medium");
   const [gameMode, setGameMode] = useState("human-ai");
@@ -65,6 +66,7 @@ function App() {
 
         if (!cancelled) {
           setGame(updatedGame);
+          setAiMetrics(updatedGame.metrics ?? null);
         }
       } catch (err) {
         if (!cancelled) {
@@ -124,6 +126,7 @@ function App() {
     try {
       const newGame = await createGame(gameMode);
       setGame(newGame);
+      setAiMetrics(null);
       setMatchDifficulty(difficulty);
       setMatchMode(gameMode);
       setAiEnabled(gameMode === "human-ai");
@@ -340,6 +343,34 @@ function App() {
           <button onClick={handleRefresh} disabled={loading}>
             Refresh Board from Python
           </button>
+
+          {matchMode === "human-ai" && aiMetrics && (
+            <div
+              style={{
+                margin: "20px auto",
+                padding: "15px",
+                maxWidth: "550px",
+                backgroundColor: "#1f2937",
+                borderRadius: "12px",
+                border: "1px solid #374151",
+              }}
+            >
+              <h3>AI Performance Statistics</h3>
+
+              <p>Algorithm: Minimax</p>
+
+              <p>Difficulty: {matchDifficulty}</p>
+
+              <p>
+                Decision Time: {aiMetrics.decision_time_ms.toFixed(2)} ms
+              </p>
+
+              <p>
+                Nodes Explored: {aiMetrics.work_count ?? "N/A"}
+              </p>
+            </div>
+          )}
+
         </>
       )}
 
