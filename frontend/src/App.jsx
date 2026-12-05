@@ -17,6 +17,8 @@ function App() {
   const [aiMetrics, setAiMetrics] = useState(null);
   const [difficulty, setDifficulty] = useState("medium");
   const [matchDifficulty, setMatchDifficulty] = useState("medium");
+  const [algorithm, setAlgorithm] = useState("minimax");
+  const [matchAlgorithm, setMatchAlgorithm] = useState("minimax");
   const [gameMode, setGameMode] = useState("human-ai");
   const [matchMode, setMatchMode] = useState("human-ai");
 
@@ -61,7 +63,8 @@ function App() {
       try {
         const updatedGame = await makeAiMove(
           game.game_id,
-          matchDifficulty
+          matchDifficulty,
+          matchAlgorithm
         );
 
         if (!cancelled) {
@@ -86,7 +89,7 @@ function App() {
     return () => {
       cancelled = true;
     };
-  }, [game, aiEnabled, matchDifficulty]);
+  }, [game, aiEnabled, matchDifficulty, matchAlgorithm]);
 
   async function handleColumnClick(column) {
     if (
@@ -128,6 +131,7 @@ function App() {
       setGame(newGame);
       setAiMetrics(null);
       setMatchDifficulty(difficulty);
+      setMatchAlgorithm(algorithm);
       setMatchMode(gameMode);
       setAiEnabled(gameMode === "human-ai");
     } catch (err) {
@@ -182,6 +186,18 @@ function App() {
         </select>
       </div>
 
+      <div style={{ margin: "20px auto" }}>
+        <label htmlFor="algorithm">AI Algorithm: </label>
+
+        <select
+          id="algorithm"
+          value={algorithm}
+          onChange={(event) => setAlgorithm(event.target.value)}
+        >
+          <option value="minimax">Minimax (Alpha-Beta)</option>
+          <option value="mcts">Monte Carlo Tree Search (MCTS)</option>
+        </select>
+      </div>
 
       <div style={{ margin: "20px auto" }}>
         <label htmlFor="difficulty">
@@ -357,7 +373,7 @@ function App() {
             >
               <h3>AI Performance Statistics</h3>
 
-              <p>Algorithm: Minimax</p>
+              <p>Algorithm: {matchAlgorithm === "minimax" ? "Minimax" : "MCTS"}</p>
 
               <p>Difficulty: {matchDifficulty}</p>
 
@@ -366,7 +382,12 @@ function App() {
               </p>
 
               <p>
-                Nodes Explored: {aiMetrics.work_count ?? "N/A"}
+                {aiMetrics.work_unit === "nodes"
+                  ? "Nodes Explored"
+                  : aiMetrics.work_unit === "simulations"
+                    ? "Simulations"
+                    : "Work Count"}
+                : {aiMetrics.work_count ?? "N/A"}
               </p>
             </div>
           )}

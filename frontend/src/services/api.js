@@ -60,7 +60,11 @@ export async function makePlayerMove(gameId, column) {
   return response.json();
 }
 
-export async function makeAiMove(gameId, difficulty = "medium") {
+export async function makeAiMove(
+  gameId,
+  difficulty = "medium",
+  algorithm = "minimax"
+) {
   const response = await fetch(
     `${API_BASE_URL}/api/games/${gameId}/ai-turn`,
     {
@@ -68,10 +72,10 @@ export async function makeAiMove(gameId, difficulty = "medium") {
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({
-        algorithm: "minimax",
-        difficulty: difficulty,
-      }),
+    body: JSON.stringify({
+      algorithm: algorithm,
+      difficulty: difficulty,
+    }),
     }
   );
 

@@ -1,21 +1,22 @@
 from collections.abc import Callable
 
 from fastapi import APIRouter, Depends, HTTPException
-from app.game.rules import check_winner, is_draw
 
+from app.ai.mcts import choose_move as choose_mcts_move
 from app.api.schemas import (
     AIMoveRequest,
     GameCreateRequest,
     GameStateResponse,
-    MoveRequest,
     MoveInfo,
+    MoveRequest,
 )
+from app.game.rules import check_winner, is_draw
 from app.services.game_service import (
-    create_game,
-    get_game,
-    apply_player_move,
-    get_ai_move,
     apply_ai_move,
+    apply_player_move,
+    create_game,
+    get_ai_move,
+    get_game,
 )
 
 router = APIRouter(prefix="/api/games", tags=["Games"])
@@ -26,8 +27,8 @@ def get_winner_checker() -> Callable:
 
 
 def get_mcts_selector() -> Callable | None:
-    """Return the MCTS implementation when available."""
-    return None
+    """Return the MCTS implementation."""
+    return choose_mcts_move
 
 
 def build_response(game_id, game):
@@ -77,9 +78,7 @@ def get_game_endpoint(game_id: str):
 )
 def player_move_endpoint(game_id: str, request: MoveRequest):
     try:
-        game, row = apply_player_move(
-            game_id, request.column
-        )
+        game, row = apply_player_move(game_id, request.column)
 
     except KeyError:
         raise HTTPException(

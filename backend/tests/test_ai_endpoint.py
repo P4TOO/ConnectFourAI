@@ -1,11 +1,11 @@
 from fastapi.testclient import TestClient
 
-from app.main import app
 from app.api.game_routes import (
-    get_winner_checker,
     get_mcts_selector,
+    get_winner_checker,
 )
-from app.game.board import ROWS, COLUMNS, EMPTY
+from app.game.board import COLUMNS, EMPTY, ROWS
+from app.main import app
 
 
 def check_winner(board):
@@ -153,6 +153,7 @@ def test_mcts_endpoint_without_implementation():
     """Unavailable MCTS returns a clear HTTP 503."""
 
     app.dependency_overrides[get_winner_checker] = lambda: check_winner
+    app.dependency_overrides[get_mcts_selector] = lambda: None
 
     try:
         with TestClient(app) as client:
@@ -177,6 +178,7 @@ def test_mcts_endpoint_without_implementation():
 
     finally:
         app.dependency_overrides.pop(get_winner_checker, None)
+        app.dependency_overrides.pop(get_mcts_selector, None)
 
 
 def test_mcts_endpoint_rejects_illegal_move():
