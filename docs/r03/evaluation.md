@@ -40,6 +40,6 @@ python r03_benchmark.py --difficulty easy --pairs 10 --seed 481 --out results/ea
 python r03_benchmark.py --difficulty medium --pairs 10 --seed 481 --out results/medium
 ```
 
-Use the game histories and outcomes to compare seeded runs; elapsed times will vary by machine. The recorded results cover the backend before integration. The final team build should be checked with the same settings before its results replace these.
+We reran the tournament and tactical checks on the integrated build (`d7d4480`) using the same settings and seeds (481–490). All 120 games reproduced the original move sequences and outcomes. The four tactical checks and the pruning scores and node counts also matched. The timing figures above are from the original run; elapsed time varies by machine.
 
 **Team contributions:** Jose Hidalgo (MCTS and evaluation); Diego Salas (minimax, alpha-beta pruning and the unpruned reference); April Perez (frontend board). The tournament calls the backend algorithms directly.
