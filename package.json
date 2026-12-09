@@ -1,0 +1,11 @@
+
+{
+  "scripts": {
+    "dev": "concurrently -k -n backend,frontend \"npm:backend\" \"npm:frontend\"",
+    "backend": "cd backend && .venv\\Scripts\\python.exe -m uvicorn app.main:app --reload",
+    "frontend": "npm --prefix frontend run dev"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.5"
+  }
+}
